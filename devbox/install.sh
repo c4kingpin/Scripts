@@ -1382,17 +1382,32 @@ systemctl enable \
 
 msg_ok "Enabled Security Updates"
 
-msg_info "Enabling Weekly DevBox Updates"
+msg_info "Enabling Weekly Package Updates"
+
+cat <<'EOF' >/usr/local/sbin/devbox-package-update
+#!/usr/bin/env bash
+# Update OS packages and all npm packages installed globally by DevBox.
+set -Eeuo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get -y upgrade
+npm update --global
+EOF
+
+chmod 0755 /usr/local/sbin/devbox-package-update
 
 cat <<'EOF' >/etc/systemd/system/devbox-update.service
 [Unit]
-Description=Update DevBox and its managed software
+Description=Update installed DevBox software packages
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/devbox update
+TimeoutStartSec=30min
+ExecStart=/usr/local/sbin/devbox-package-update
 EOF
 
 cat <<'EOF' >/etc/systemd/system/devbox-update.timer
@@ -1411,7 +1426,7 @@ EOF
 systemctl daemon-reload
 systemctl enable --now devbox-update.timer
 
-msg_ok "Enabled weekly DevBox updates"
+msg_ok "Enabled weekly package updates"
 
 msg_info "Validating Installation"
 
