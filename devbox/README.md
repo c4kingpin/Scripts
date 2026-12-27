@@ -1273,10 +1273,10 @@ DEVBOX_GITHUB_REPO="<fork>/Scripts" \
 Automatische Sicherheitsupdates sind zusätzlich aktiviert, sodass
 Betriebssystem-Patches auch ohne manuelles `devbox update` einlaufen.
 Zusätzlich startet `devbox-update.timer` jeden Sonntag gegen 04:00 Uhr
-(mit bis zu einer Stunde zufälliger Verzögerung) ein `devbox update`. Damit
-werden auch die von DevBox verwalteten Tool-Versionen sowie reguläre
-OS-Paketaktualisierungen wöchentlich eingespielt. Verpasste Läufe werden beim
-nächsten Start des Containers nachgeholt.
+(mit bis zu einer Stunde zufälliger Verzögerung) ein APT-Upgrade und
+`npm update --global`. Damit werden reguläre OS-Pakete sowie alle globalen
+npm-Pakete aktualisiert — darunter CloudCLI, Claude Code und Codex. Verpasste
+Läufe werden beim nächsten Start des Containers nachgeholt.
 
 Den Zeitplan und das letzte Ausführungsergebnis prüfen:
 
@@ -1285,11 +1285,14 @@ systemctl list-timers devbox-update.timer
 systemctl status devbox-update.service
 ```
 
-Ein Update bei Bedarf unmittelbar ausführen:
+Alle OS- und globalen npm-Pakete bei Bedarf unmittelbar aktualisieren:
 
 ```bash
-devbox update
+/usr/local/sbin/devbox-package-update
 ```
+
+`devbox update` aktualisiert dagegen ausschließlich den DevBox-Installer
+selbst auf ein neues DevBox-Release.
 
 ## State-Modell
 

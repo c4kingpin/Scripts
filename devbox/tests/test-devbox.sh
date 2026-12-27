@@ -1205,11 +1205,14 @@ install_script_records_devbox_state() {
 }
 
 # Security updates run daily through apt's native timers. The DevBox timer is
-# deliberately separate and weekly because it also replaces managed CLI and
-# runtime versions by re-running the installer.
+# deliberately separate and weekly so it can update all OS and global npm
+# packages, even if there is no newer DevBox release.
 install_script_enables_weekly_devbox_updates() {
+  grep -Fq '>/usr/local/sbin/devbox-package-update' "$INSTALL_SCRIPT" &&
+    grep -Fq 'apt-get -y upgrade' "$INSTALL_SCRIPT" &&
+    grep -Fq 'npm update --global' "$INSTALL_SCRIPT" &&
   grep -Fq '>/etc/systemd/system/devbox-update.service' "$INSTALL_SCRIPT" &&
-    grep -Fq 'ExecStart=/usr/local/bin/devbox update' "$INSTALL_SCRIPT" &&
+    grep -Fq 'ExecStart=/usr/local/sbin/devbox-package-update' "$INSTALL_SCRIPT" &&
     grep -Fq '>/etc/systemd/system/devbox-update.timer' "$INSTALL_SCRIPT" &&
     grep -Fq 'OnCalendar=Sun *-*-* 04:00:00' "$INSTALL_SCRIPT" &&
     grep -Fq 'RandomizedDelaySec=1h' "$INSTALL_SCRIPT" &&
